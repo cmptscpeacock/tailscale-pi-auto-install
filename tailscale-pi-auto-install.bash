@@ -30,8 +30,28 @@ printf "\nInstalling Packages"
 
 sudo apt-get install apt-transport-https -y
 
-curl -fsSL https://pkgs.tailscale.com/stable/raspbian/buster.gpg | sudo apt-key add -
-curl -fsSL https://pkgs.tailscale.com/stable/raspbian/buster.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+printf "\nWhich OS are you running?"
+printf "\n1) Raspbian Buster"
+printf "\n2) Ubuntu Plucky"
+printf "\nEnter your choice (1 or 2): "
+read os_choice
+
+case $os_choice in
+    1)
+        printf "\nInstalling Tailscale for Raspbian Buster..."
+        curl -fsSL https://pkgs.tailscale.com/stable/raspbian/buster.gpg | sudo apt-key add -
+        curl -fsSL https://pkgs.tailscale.com/stable/raspbian/buster.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+        ;;
+    2)
+        printf "\nInstalling Tailscale for Ubuntu Plucky..."
+        curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/plucky.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+        echo "deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/ubuntu plucky main" | sudo tee /etc/apt/sources.list.d/tailscale.list
+        ;;
+    *)
+        printf "\nInvalid choice. Exiting."
+        exit 1
+        ;;
+esac
 
 sudo apt-get update -y
 
